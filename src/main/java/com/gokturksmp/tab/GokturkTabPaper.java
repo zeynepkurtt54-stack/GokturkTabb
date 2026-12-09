@@ -69,5 +69,97 @@ public class GokturkTabPaper extends JavaPlugin implements Listener {
             case "dots": {
                 String base = colorize(animatedText);
                 String suffix = colorize(DOT_SUFFIXES[frameIndex % DOT_SUFFIXES.length]);
-                return base + suffix
-                    
+                return base + suffix;
+            }
+            case "sway":
+            default: {
+                if (swayFrames.isEmpty()) {
+                    return colorize(animatedText);
+                }
+                return swayFrames.get(frameIndex % swayFrames.size());
+            }
+        }
+    }
+
+    private void loadTabSettings() {
+        reloadConfig();
+        swayIntervalTicks = Math.max(1, getConfig().getInt("sway-interval-ticks", 3));
+        flagPrefix = colorize(getConfig().getString("flag-prefix", "&4[&c☪★&4] "));
+        footerText = colorize(getConfig().getString("footer-text", "&7GöktürkSMP'yi &c%online% &7oynuyor"));
+        animationLocation = getConfig().getString("animation-location", "header").toLowerCase(Locale.ROOT);
+        animationType = getConfig().getString("animation-type", "sway").toLowerCase(Locale.ROOT);
+        animatedText = getConfig().getString("animated-text", "&c&lGöktürk&f&lSMP");
+
+        List<String> rawFrames = getConfig().getStringList("sway-frames");
+        swayFrames.clear();
+        if (rawFrames.isEmpty()) {
+            swayFrames.add(colorize(animatedText));
+        } else {
+            for (String frame : rawFrames) {
+                swayFrames.add(colorize(frame));
+            }
+        }
+        frameIndex = 0;
+    }
+
+    private String colorize(String text) {
+        return ChatColor.translateAlternateColorCodes('&', text == null ? "" : text);
+    }
+
+    @EventHandler
+    public void onJoin(PlayerJoinEvent event) {
+        updatePlayerTab(event.getPlayer());
+    }
+
+    private void updateAllTabs() {
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            updatePlayerTab(player);
+        }
+    }
+
+    private void updatePlayerTab(Player player) {
+        int onlineCount = Bukkit.getOnlinePlayers().size();
+        int ping = player.getPing();
+
+        ChatColor pingColor;
+        if (ping < 80) {
+            pingColor = ChatColor.GREEN;
+        } else if (ping < 160) {
+            pingColor = ChatColor.YELLOW;
+        } else {
+            pingColor = ChatColor.RED;
+        }
+
+        String activeAnim = getCurrentAnimationFrame();
+        String resolvedFooter = footerText.replace("%online%", String.valueOf(onlineCount));
+
+        String headerText;
+        String finalFooterText;
+        String extraTabSuffix = "";
+
+        switch (animationLocation) {
+            case "footer":
+                headerText = colorize("&c&lGöktürk&f&lSMP");
+                finalFooterText = resolvedFooter + "\n" + activeAnim;
+                break;
+            case "tab-name":
+                headerText = colorize("&c&lGöktürk&f&lSMP");
+                finalFooterText = resolvedFooter;
+                extraTabSuffix = " " + activeAnim;
+                break;
+            case "header":
+            default:
+                headerText = activeAnim;
+                finalFooterText = resolvedFooter;
+                break;
+        }
+
+        String tabName = flagPrefix + ChatColor.WHITE + player.getName() + " " + pingColor + ping + "ms" + extraTabSuffix;
+        player.setPlayerListName(tabName);
+
+        String header = "\n" + headerText + "\n";
+        String footer = "\n" + finalFooterText + "\n";
+
+        player.setPlayerListHeaderFooter(header, footer);
+    }
+}
