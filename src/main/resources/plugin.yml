@@ -1,0 +1,5 @@
+name: GokturkTabPaper
+version: 1.0.0
+main: com.gokturksmp.tab.GokturkTabPaper
+api-version: '1.21'
+description: Paper 1.21.11 GokturkSMP sallanma animasyonlu Tab eklentisi
