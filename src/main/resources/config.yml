@@ -1,0 +1,19 @@
+# Sallanma animasyonu hizi (tick cinsinden: 20 tick = 1 saniye, 3 tick akicidir)
+sway-interval-ticks: 3
+
+# Sadece Tab listesinde oyuncu isminin onunde gorunen bayrak
+flag-prefix: "&4[&c☪★&4] "
+
+# En ustte sallanan yazi kareleri (& renk kodlari desteklenir)
+sway-frames:
+  - "&4&lGöktürk&7&lSMP"
+  - " &c&lGöktürk&f&lSMP"
+  - "  &c&lGöktürk&f&lSMP"
+  - "   &c&lGöktürk&f&lSMP"
+  - "    &4&lGöktürk&7&lSMP"
+  - "   &c&lGöktürk&f&lSMP"
+  - "  &c&lGöktürk&f&lSMP"
+  - " &c&lGöktürk&f&lSMP"
+
+# En altta gorunen yazi (%online% anlik oyuncu sayisini yazar)
+footer-text: "&7GöktürkSMP'yi &c%online% &7oynuyor"
