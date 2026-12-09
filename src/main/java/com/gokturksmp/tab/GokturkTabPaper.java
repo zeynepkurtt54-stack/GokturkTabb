@@ -8,66 +8,66 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.plugin.java.JavaPlugin;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+
 public class GokturkTabPaper extends JavaPlugin implements Listener {
 
-    // En ustteki "GöktürkSMP" yazisinin saga-sola sallanma animasyonu
-    private static final String[] SWAY_FRAMES = {
-        ChatColor.DARK_RED + "" + ChatColor.BOLD + "Göktürk" + ChatColor.GRAY + "" + ChatColor.BOLD + "SMP",
-        " " + ChatColor.RED + "" + ChatColor.BOLD + "Göktürk" + ChatColor.WHITE + "" + ChatColor.BOLD + "SMP",
-        "  " + ChatColor.RED + "" + ChatColor.BOLD + "Göktürk" + ChatColor.WHITE + "" + ChatColor.BOLD + "SMP",
-        "   " + ChatColor.RED + "" + ChatColor.BOLD + "Göktürk" + ChatColor.WHITE + "" + ChatColor.BOLD + "SMP",
-        "    " + ChatColor.DARK_RED + "" + ChatColor.BOLD + "Göktürk" + ChatColor.GRAY + "" + ChatColor.BOLD + "SMP",
-        "   " + ChatColor.RED + "" + ChatColor.BOLD + "Göktürk" + ChatColor.WHITE + "" + ChatColor.BOLD + "SMP",
-        "  " + ChatColor.RED + "" + ChatColor.BOLD + "Göktürk" + ChatColor.WHITE + "" + ChatColor.BOLD + "SMP",
-        " " + ChatColor.RED + "" + ChatColor.BOLD + "Göktürk" + ChatColor.WHITE + "" + ChatColor.BOLD + "SMP"
+    private List<String> swayFrames = new ArrayList<>();
+    private String flagPrefix = "&4[&c☪★&4] ";
+    private String footerText = "&7GöktürkSMP'yi &c%online% &7oynuyor";
+    private String animationLocation = "header";
+    private String animationType = "sway";
+    private String animatedText = "&c&lGöktürk&f&lSMP";
+    private int swayIntervalTicks = 3;
+    private int frameIndex = 0;
+
+    private static final String[] PULSE_PREFIXES = {
+        "&4&l", "&c&l", "&f&l", "&c&l", "&4&l"
     };
 
-    private int frameIndex = 0;
+    private static final String[] DOT_SUFFIXES = {
+        "", " &c.", " &c..", " &c..."
+    };
 
     @Override
     public void onEnable() {
+        saveDefaultConfig();
+        loadTabSettings();
+
         Bukkit.getPluginManager().registerEvents(this, this);
 
-        // Her 3 tickte bir sallanma karesini gunceller
         Bukkit.getScheduler().runTaskTimer(this, () -> {
-            frameIndex = (frameIndex + 1) % SWAY_FRAMES.length;
+            int maxFrames = getFrameCount();
+            if (maxFrames > 0) {
+                frameIndex = (frameIndex + 1) % maxFrames;
+            }
             updateAllTabs();
-        }, 0L, 3L);
+        }, 0L, swayIntervalTicks);
     }
 
-    @EventHandler
-    public void onJoin(PlayerJoinEvent event) {
-        updatePlayerTab(event.getPlayer());
-    }
-
-    private void updateAllTabs() {
-        for (Player player : Bukkit.getOnlinePlayers()) {
-            updatePlayerTab(player);
+    private int getFrameCount() {
+        switch (animationType) {
+            case "pulse":
+                return PULSE_PREFIXES.length;
+            case "dots":
+                return DOT_SUFFIXES.length;
+            case "sway":
+            default:
+                return Math.max(1, swayFrames.size());
         }
     }
 
-    private void updatePlayerTab(Player player) {
-        int onlineCount = Bukkit.getOnlinePlayers().size();
-        int ping = player.getPing();
-
-        ChatColor pingColor;
-        if (ping < 80) {
-            pingColor = ChatColor.GREEN;
-        } else if (ping < 160) {
-            pingColor = ChatColor.YELLOW;
-        } else {
-            pingColor = ChatColor.RED;
-        }
-
-        // Sadece Tab listesindeki satir (oyun ici isim etiketine dokunmaz)
-        String flag = ChatColor.DARK_RED + "[" + ChatColor.RED + "☪★" + ChatColor.DARK_RED + "] ";
-        String tabName = flag + ChatColor.WHITE + player.getName() + " " + pingColor + ping + "ms";
-        player.setPlayerListName(tabName);
-
-        // En ust: Sallanan GokturkSMP | En alt: Oyuncu sayisi
-        String header = "\n" + SWAY_FRAMES[frameIndex] + "\n";
-        String footer = "\n" + ChatColor.GRAY + "GöktürkSMP'yi " + ChatColor.RED + onlineCount + ChatColor.GRAY + " oynuyor" + "\n";
-
-        player.setPlayerListHeaderFooter(header, footer);
-    }
-      }
+    private String getCurrentAnimationFrame() {
+        switch (animationType) {
+            case "pulse": {
+                String clean = ChatColor.stripColor(colorize(animatedText));
+                String prefix = colorize(PULSE_PREFIXES[frameIndex % PULSE_PREFIXES.length]);
+                return prefix + clean;
+            }
+            case "dots": {
+                String base = colorize(animatedText);
+                String suffix = colorize(DOT_SUFFIXES[frameIndex % DOT_SUFFIXES.length]);
+                return base + suffix
+                    
